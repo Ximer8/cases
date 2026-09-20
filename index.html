@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infrastructure &amp; Security — Case Studies | Yevhenii</title>
+<meta name="description" content="Linux hardening, network segmentation and monitoring. Configurations and before/after evidence from a home lab.">
+<meta name="robots" content="index, follow">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Infrastructure &amp; Security — Case Studies">
+<meta property="og:description" content="Linux hardening, network segmentation and monitoring, with before/after evidence.">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1117">
+
+<style>
+:root{
+  --bg:#0d1117; --panel:#131923; --line:#232b38;
+  --text:#e6edf3; --muted:#8b96a5; --accent:#2ea043; --warn:#d9822b;
+  --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{border-bottom:1px solid var(--line);padding:64px 0 48px;background:
+  radial-gradient(900px 300px at 20% -50%, rgba(46,160,67,.10), transparent 70%)}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:0 0 18px;letter-spacing:-.02em}
+.lede{font-size:18px;color:var(--muted);max-width:68ch;margin:0 0 26px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:13px}
+.tag{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:5px 11px;border-radius:999px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:14px 0;overflow-x:auto;font-size:14px}
+nav a{color:var(--muted);white-space:nowrap}
+nav a:hover{color:var(--text);text-decoration:none}
+
+/* case */
+.case{padding:72px 0;border-bottom:1px solid var(--line)}
+.case h2{font-size:clamp(22px,3vw,30px);margin:0 0 6px;letter-spacing:-.01em}
+.case .sub{color:var(--muted);font-family:var(--mono);font-size:13px;margin:0 0 30px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 34px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.block h3{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 12px}
+.block ul{margin:0;padding-left:18px}
+.block li{margin:0 0 8px}
+.block li:last-child{margin-bottom:0}
+.block p{margin:0 0 10px}
+.block p:last-child{margin-bottom:0}
+
+/* result strip */
+.result{display:flex;flex-wrap:wrap;gap:28px;background:var(--panel);border:1px solid var(--line);
+  border-left:3px solid var(--accent);border-radius:10px;padding:20px 24px;margin:0 0 34px}
+.result div{min-width:130px}
+.result .k{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.result .v{font-size:21px;font-weight:600;margin-top:3px}
+.result .v em{font-style:normal;color:var(--accent)}
+
+/* shots */
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure img{width:100%;display:block;background:#0b0f16}
+figcaption{font-size:13px;color:var(--muted);padding:11px 14px;border-top:1px solid var(--line)}
+figcaption b{color:var(--text);font-weight:600}
+.badge-before figcaption b{color:var(--warn)}
+.badge-after figcaption b{color:var(--accent)}
+
+/* note */
+.note{font-size:14px;color:var(--muted);border-left:2px solid var(--line);padding-left:16px;margin:30px 0 0}
+
+/* footer */
+footer{padding:64px 0 80px}
+footer h2{font-size:24px;margin:0 0 12px}
+footer p{color:var(--muted);max-width:60ch}
+.contacts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;font-family:var(--mono);font-size:14px}
+.contacts a{border:1px solid var(--line);background:var(--panel);padding:9px 15px;border-radius:8px}
+.contacts a:hover{border-color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Case studies</p>
+    <h1>Infrastructure that fails predictably, or not at all</h1>
+    <p class="lede">
+      Three pieces of work with the same shape: measure what is there, fix what actually
+      breaks systems, and leave evidence that it changed. Built and verified in a lab, so
+      every screenshot and every configuration file here can be published without redaction.
+    </p>
+    <div class="meta">
+      <span class="tag">Linux hardening</span>
+      <span class="tag">Network segmentation</span>
+      <span class="tag">Monitoring &amp; alerting</span>
+      <span class="tag">MikroTik RouterOS</span>
+      <span class="tag">Prometheus · Grafana · Loki</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <ul>
+      <li><a href="#hardening">01 — Server hardening</a></li>
+      <li><a href="#network">02 — Network segmentation</a></li>
+      <li><a href="#monitoring">03 — Monitoring &amp; alerting</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ CASE 1 ============ -->
+<section class="case" id="hardening">
+  <div class="wrap">
+    <h2>01 — Linux server hardening with a measured result</h2>
+    <p class="sub">Ubuntu Server · Lynis · nftables · fail2ban · auditd · AIDE</p>
+
+    <div class="grid2">
+      <div class="block">
+        <h3>The starting point</h3>
+        <p>What most providers hand over after clicking “deploy”:</p>
+        <ul>
+          <li>Password authentication on SSH port 22</li>
+          <li>Root login permitted</li>
+          <li>No firewall at all</li>
+          <li>Automatic security updates switched off</li>
+          <li>No audit trail, no file integrity checks</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>What I changed</h3>
+        <ul>
+          <li>Key-only SSH, root login off, attempts limited, forwarding disabled</li>
+          <li>Default-deny firewall with an explicit allow list</li>
+          <li>fail2ban on exposed services, unattended upgrades verified, not just installed</li>
+          <li>Kernel hardening via sysctl: redirects, source routing, ASLR, restricted pointers</li>
+          <li>auditd rules on passwd, shadow, sudoers, sshd_config and root command execution</li>
+          <li>AIDE for file integrity, password policy, restricted cron and compilers</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="result">
+      <div><div class="k">Lynis index before</div><div class="v">59</div></div>
+      <div><div class="k">Lynis index after</div><div class="v"><em>84</em></div></div>
+      <div><div class="k">Time per server</div><div class="v">2–3 h</div></div>
+      <div><div class="k">Repeatable</div><div class="v">Scripted baseline</div></div>
+    </div>
+
+    <div class="shots">
+      <figure class="badge-before">
+        <a href="assets/img/01-hardening-before.png"><img src="assets/img/01-hardening-before.png" alt="Lynis audit on a default Ubuntu installation"></a>
+        <figcaption><b>Before</b> — default installation audited with Lynis</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/01-hardening-after.png"><img src="assets/img/01-hardening-after.png" alt="Lynis audit after the hardening baseline"></a>
+        <figcaption><b>After</b> — the same audit once the baseline is applied</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/01-hardening-services.png"><img src="assets/img/01-hardening-services.png" alt="Listening services after hardening"></a>
+        <figcaption><b>After</b> — listening sockets reviewed, only what the server serves remains</figcaption>
+      </figure>
+    </div>
+
+    <p class="note">
+      The client does not receive “it is secure now”. The client receives a change log —
+      what changed, why, and how to roll each item back — plus both audit reports as evidence.
+      Most compromised servers I have seen failed on two things: password authentication on SSH,
+      and updates nobody installed. Neither is sophisticated.
+    </p>
+  </div>
+</section>
+
+<!-- ============ CASE 2 ============ -->
+<section class="case" id="network">
+  <div class="wrap">
+    <h2>02 — Flat network rebuilt into isolated segments</h2>
+    <p class="sub">MikroTik RouterOS · VLAN · policy chains · address lists · WireGuard</p>
+
+    <div class="grid2">
+      <div class="block">
+        <h3>The starting point</h3>
+        <p>
+          One subnet, the factory firewall, every device able to reach every other device.
+          The router defends itself from the internet and does nothing about what happens inside.
+        </p>
+        <p>
+          An IP camera running firmware from 2019 sits in the same broadcast domain as the
+          accountant’s workstation. Nothing in the default configuration considers that a problem.
+        </p>
+      </div>
+      <div class="block">
+        <h3>The design</h3>
+        <ul>
+          <li>Six segments: management, workstations, guests, IoT, protected servers, remote access</li>
+          <li>Traffic classified once, then handed to a named policy chain per segment</li>
+          <li>Every chain ends with an explicit drop — nothing leaks by accident</li>
+          <li>Hosts referenced through address lists, so adding a device is a one-line change</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="block">
+        <h3>Decisions worth naming</h3>
+        <ul>
+          <li><b>IoT devices may answer, never initiate.</b> A printer is reachable on printing
+              ports only. Cameras are reachable only by the recorder, matched by address list.
+              A compromised camera has nowhere to go and nothing to call home to.</li>
+          <li><b>Management is one-way.</b> Administrators reach every segment; no segment can
+              open a session towards management. Return traffic still works, so the asymmetry
+              costs nothing operationally.</li>
+          <li><b>Guests cannot send outbound SMTP.</b> Not theory — an infected laptop on guest
+              wifi is how offices end up on spam blacklists.</li>
+          <li><b>All DNS is answered by the router</b> and forwarded over DNS-over-HTTPS. Devices
+              with a hard-coded resolver are redirected anyway.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Access to the router itself</h3>
+        <ul>
+          <li>Services restricted by interface list and source subnet</li>
+          <li>SSH moved off port 22; Telnet, FTP and HTTP disabled</li>
+          <li>Accounts bound to source addresses — a leaked password is not enough on its own</li>
+          <li>Port knocking opens emergency remote access for fifteen minutes</li>
+          <li>Scanner detection in the raw table, before connection tracking</li>
+          <li>Changes applied under Safe Mode with automatic rollback</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="result">
+      <div><div class="k">Segments</div><div class="v"><em>6</em></div></div>
+      <div><div class="k">Firewall rules</div><div class="v">60+ commented</div></div>
+      <div><div class="k">IoT internet access</div><div class="v"><em>None</em></div></div>
+      <div><div class="k">Deliverables</div><div class="v">Diagram · export · docs</div></div>
+    </div>
+
+    <h3 style="font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:6px 0 16px">Before</h3>
+    <div class="shots">
+      <figure class="badge-before">
+        <a href="assets/img/02-before-addresses.png"><img src="assets/img/02-before-addresses.png" alt="Single subnet before segmentation"></a>
+        <figcaption><b>Before</b> — one flat subnet for the whole office</figcaption>
+      </figure>
+      <figure class="badge-before">
+        <a href="assets/img/02-before-firewall.png"><img src="assets/img/02-before-firewall.png" alt="Factory default firewall rules"></a>
+        <figcaption><b>Before</b> — factory firewall: the router is protected, internal traffic is not filtered</figcaption>
+      </figure>
+      <figure class="badge-before">
+        <a href="assets/img/02-before-services.png"><img src="assets/img/02-before-services.png" alt="All router services enabled"></a>
+        <figcaption><b>Before</b> — Telnet, FTP, HTTP and the API open to the whole network</figcaption>
+      </figure>
+      <figure class="badge-before">
+        <a href="assets/img/02-before-users.png"><img src="assets/img/02-before-users.png" alt="Single admin account"></a>
+        <figcaption><b>Before</b> — one shared account, reachable from anywhere</figcaption>
+      </figure>
+    </div>
+
+    <h3 style="font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:38px 0 16px">After</h3>
+    <div class="shots">
+      <figure class="badge-after">
+        <a href="assets/img/02-after-firewall-policy.png"><img src="assets/img/02-after-firewall-policy.png" alt="Named policy chains in the firewall"></a>
+        <figcaption><b>After</b> — traffic classified once, then handed to a named policy chain</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-firewall-segments.png"><img src="assets/img/02-after-firewall-segments.png" alt="Per-segment firewall policy"></a>
+        <figcaption><b>After</b> — per-segment policy, every chain ending in an explicit drop</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-firewall-input.png"><img src="assets/img/02-after-firewall-input.png" alt="Input chain policy"></a>
+        <figcaption><b>After</b> — access to the router itself, split by where the traffic comes from</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-vlan.png"><img src="assets/img/02-after-vlan.png" alt="VLAN interfaces"></a>
+        <figcaption><b>After</b> — six segments on a single trunk port</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-addresses.png"><img src="assets/img/02-after-addresses.png" alt="Addressing plan"></a>
+        <figcaption><b>After</b> — addressing plan: management in-band and out-of-band, users, guests, IoT, servers, VPN</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-address-lists.png"><img src="assets/img/02-after-address-lists.png" alt="Firewall address lists"></a>
+        <figcaption><b>After</b> — address lists instead of hard-coded addresses in rules</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-nat.png"><img src="assets/img/02-after-nat.png" alt="NAT rules"></a>
+        <figcaption><b>After</b> — DNS redirected to the router, published service with hairpin for internal users</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-services.png"><img src="assets/img/02-after-services.png" alt="Restricted router services"></a>
+        <figcaption><b>After</b> — services limited to the management subnet, unused ones disabled</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-users.png"><img src="assets/img/02-after-users.png" alt="Accounts bound to source addresses"></a>
+        <figcaption><b>After</b> — separate accounts, each bound to a permitted source address</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CASE 3 ============ -->
+<section class="case" id="monitoring">
+  <div class="wrap">
+    <h2>03 — Monitoring that tells you something useful</h2>
+    <p class="sub">Prometheus · Grafana · Loki · Docker Compose · Telegram alerting</p>
+
+    <div class="grid2">
+      <div class="block">
+        <h3>The problem with most monitoring</h3>
+        <p>
+          It has one of two faults. Either nothing is watched at all, or everything is watched
+          and nobody reads the alerts — which amounts to the same thing.
+        </p>
+        <p>
+          An alert channel that cries wolf gets muted within a week. After that the monitoring
+          exists only on paper.
+        </p>
+      </div>
+      <div class="block">
+        <h3>What is actually watched</h3>
+        <ul>
+          <li>Filesystem usage with a trend, not a bare percentage — a disk at 60% growing for
+              three days matters more than one sitting at 85% and stable</li>
+          <li>Memory behaviour rather than the used figure: committed memory against the limit,
+              slab growth, whether the system has started swapping</li>
+          <li>Disk latency and queue depth — slow storage shows up here long before anyone
+              calls the system slow</li>
+          <li>Per-interface throughput, so traffic is visible per segment instead of as one number</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="block">
+        <h3>How it is deployed</h3>
+        <ul>
+          <li>Docker Compose, with datasources and dashboards provisioned from files</li>
+          <li>The stack rebuilds from a repository in minutes instead of being clicked together</li>
+          <li>Metrics from network hardware collected over the API, not SNMP guesswork</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>The detail that matters most</h3>
+        <p>
+          The exporter account has read rights only and is bound to the address of the
+          monitoring host. Monitoring can observe the infrastructure; it cannot change it.
+        </p>
+        <p>
+          That is not paranoia. A monitoring system holds credentials to everything, which
+          makes it a target rather than a bystander.
+        </p>
+      </div>
+    </div>
+
+    <div class="result">
+      <div><div class="k">Metrics collected</div><div class="v">System · network · firewall</div></div>
+      <div><div class="k">Exporter rights</div><div class="v"><em>Read-only</em></div></div>
+      <div><div class="k">Alert delivery</div><div class="v">Telegram · email</div></div>
+      <div><div class="k">Setup time</div><div class="v">4–6 h</div></div>
+    </div>
+
+    <div class="shots">
+      <figure class="badge-after">
+        <a href="assets/img/03-grafana-system.jpeg"><img src="assets/img/03-grafana-system.jpeg" alt="Grafana system overview"></a>
+        <figcaption><b>System</b> — CPU, memory, swap and filesystem at a glance. Storage is flagged before it becomes an incident</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/03-grafana-network.jpeg"><img src="assets/img/03-grafana-network.jpeg" alt="Grafana network dashboard"></a>
+        <figcaption><b>Network</b> — throughput and errors per interface, so a problem has a location</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/03-grafana-memory.jpeg"><img src="assets/img/03-grafana-memory.jpeg" alt="Grafana memory dashboard"></a>
+        <figcaption><b>Memory</b> — committed memory, slab and writeback. Dull panels, until they explain why a service died at 4am</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/03-readonly-account.png"><img src="assets/img/03-readonly-account.png" alt="Read-only monitoring account"></a>
+        <figcaption><b>Access</b> — the metrics exporter: read rights, one permitted source address</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/03-telegram-alert.png"><img src="assets/img/03-telegram-alert.png" alt="Telegram alert from Grafana"></a>
+        <figcaption><b>Alerting</b> — what fired, on which host, since when, and a link to the dashboard</figcaption>
+      </figure>
+    </div>
+
+    <p class="note">
+      Equally important is what does <b>not</b> alert. A CPU spike that clears in two minutes
+      is not an incident. Every rule here exists because its absence has cost someone a night.
+    </p>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Working on something that should not fall over?</h2>
+    <p>
+      Tell me what breaks, or what you are afraid will break. If a task is not worth the money,
+      I will say so before starting rather than after.
+    </p>
+    <div class="contacts">
+      <a href="https://xmr-sec.lol">xmr-sec.lol</a>
+      <a href="https://t.me/ximer_x">Telegram</a>
+      <a href="mailto:ximer3578@gmail.com">Email</a>
+    </div>
+    <p class="note" style="margin-top:34px">
+      Every screenshot on this page comes from a lab environment built for this purpose.
+      No client infrastructure is shown here, and none ever will be.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
