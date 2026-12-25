@@ -65,10 +65,10 @@ Evidence: [before](assets/img/01-hardening-before.png) ·
 - **Validation:** configuration state captured before and after; a lab alert in case 03
   shows traffic towards the management segment being dropped.
 - **Result (lab):** IoT devices cannot initiate connections to other networks or the
-  internet; the management segment cannot be reached from other networks; guest and mobile
-  policies deny all internal networks.
-- **Rollback / operations:** remote changes are applied under Safe Mode, which reverts them
-  if the session is lost; jump order is part of the policy, so a new segment needs both a
+  internet; the management segment cannot be reached from other networks; router services
+  and accounts are limited to the out-of-band management subnet.
+- **Rollback / operations:** remote changes are made in Safe Mode, which RouterOS reverts if
+  the session is lost; jump order is part of the policy, so a new segment needs both a
   classifier rule and a policy chain.
 
 Evidence: [before](assets/img/02-before-firewall.png) ·
@@ -87,8 +87,9 @@ Evidence: [before](assets/img/02-before-firewall.png) ·
 - **Validation:** a test notification and a lab alert for blocked traffic towards the
   management segment (412 packets in five minutes) were delivered to Telegram.
 - **Result (lab):** host and router metrics on dashboards; end-to-end alert delivery.
-- **Rollback / operations:** the exporter can only observe, not change, the router; alert
-  rules need severity labels and an explicit time zone.
+- **Rollback / operations:** the exporter account is read-only, so monitoring can observe the
+  router but not change it; its credentials still need rotating like any other secret;
+  alert rules need severity labels and an explicit time zone.
 
 Evidence: [system](assets/img/03-grafana-system.jpeg) ·
 [router dashboard](assets/img/03-readonly-account.png) ·
@@ -102,7 +103,7 @@ nothing is implied:
 - Case 01: the hardening script and configuration files, and full Lynis reports.
 - Case 02: the RouterOS configuration export and the network diagram.
 - Case 03: the Docker Compose stack, Prometheus configuration, alert rules and dashboard JSON.
-- Described on the live page but not shown in the published screenshots: DNS-over-HTTPS
+- Part of the lab but not shown in the published screenshots: DNS-over-HTTPS
   upstream, raw-table scanner detection, use of Safe Mode, Loki log collection, e-mail
   alert delivery, and the read-only policy of the exporter's user group.
 

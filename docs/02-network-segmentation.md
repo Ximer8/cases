@@ -149,6 +149,12 @@ All six VLANs are tagged on one trunk port (`ether3`); `ether1` is the WAN.
 - IoT devices cannot initiate connections to other networks or the internet.
 - Router services and accounts are limited to the out-of-band management subnet; the default
   `admin` account is disabled.
+- **Known gap.** The forward jumps for traffic to IoT (27) and to protected servers (28) come
+  before the guest (29) and mobile (30) jumps, and the printing, SNMP and HTTPS rules in
+  those chains (38, 39 and 44) do not restrict the source. As configured, guest and mobile
+  devices can reach the printers (TCP 9100, 631 and 515, UDP 161) and `SRV_WEB` on TCP 443,
+  although their own policy chains deny internal networks. The fix is listed under
+  [Future improvements](#future-improvements).
 
 ## Rollback and operational considerations
 
@@ -226,11 +232,15 @@ All six VLANs are tagged on one trunk port (`ether3`); `ether1` is the WAN.
 
 - The RouterOS configuration export and the network diagram listed as deliverables on the
   live page.
-- Described on the live page but not shown in the screenshots: DNS-over-HTTPS for upstream
+- Part of the lab but not shown in the screenshots: DNS-over-HTTPS for upstream
   resolution, scanner detection in the raw table, and the use of Safe Mode.
 
 ## Future improvements
 
+- Close the guest and mobile gap described under [Result (lab)](#result-lab): limit rules
+  38–39 to the workstation VLAN, as rules 45–46 already are, and decide whether `SRV_WEB`
+  should be reachable from guest and mobile devices directly; then re-test from each segment
+  and replace the screenshots.
 - Publish a sanitised `/export` and a network diagram.
 - Add a connectivity test matrix: from each segment, attempt connections to every other
   segment, to the router and to the internet (for example with `nc -zv` or `nmap`), and

@@ -69,8 +69,9 @@ What the screenshots show:
 
 ## Rollback and operational considerations
 
-- **Read-only exporter.** If the monitoring host is compromised, the `monitor` credentials
-  allow reading router state but not changing it. Rotate them like any other secret.
+- **Read-only exporter.** The `monitor` account's group is read-only: a compromised
+  monitoring host can read router state through these credentials but not change it. Rotate
+  them like any other secret.
 - **Alert hygiene.** Every rule needs a severity label — the test alert shows an empty one.
   The "Started" time is rendered in UTC while Telegram shows local time; the template should
   state the time zone.
@@ -119,7 +120,7 @@ silence.*
 ## Not published here
 
 - The Docker Compose stack, Prometheus configuration, alert rules and dashboard JSON.
-- Described on the live page but not shown in the screenshots: Loki log collection,
+- Part of the lab but not shown in the screenshots: Loki log collection,
   e-mail alert delivery, and the rights of the `monitoring` group (the screenshots show the
   account, its group and its allowed address, not the group's policy).
 
