@@ -140,3 +140,7 @@ python3 -m http.server 8000
 Everything here was built for publication. Lab-specific values visible in screenshots — such
 as port-knocking ports and the non-standard SSH port — are examples and must not be reused
 in a real environment.
+
+## License
+
+[MIT](LICENSE)
