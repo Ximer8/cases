@@ -111,7 +111,7 @@ Planned improvements are listed at the end of each write-up.
 
 ## Related projects
 
-- [Grafana-allert-in-whatsapp](https://github.com/Ximer8/Grafana-allert-in-whatsapp) —
+- [grafana-alerts-to-whatsapp](https://github.com/Ximer8/grafana-alerts-to-whatsapp) —
   a small bridge that forwards Grafana alerts to WhatsApp, with tests that use mocked
   delivery.
 - [linux-permissions](https://github.com/Ximer8/linux-permissions) — an educational

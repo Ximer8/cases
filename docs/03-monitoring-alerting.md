@@ -134,4 +134,4 @@ silence.*
 - Use API-SSL for the RouterOS exporter.
 - Add log evidence once Loki is part of the published stack.
 - An alternative delivery channel is available in
-  [Grafana-allert-in-whatsapp](https://github.com/Ximer8/Grafana-allert-in-whatsapp).
+  [grafana-alerts-to-whatsapp](https://github.com/Ximer8/grafana-alerts-to-whatsapp).
