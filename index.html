@@ -98,7 +98,7 @@ footer p{color:var(--muted);max-width:60ch}
     <p class="lede">
       Three pieces of work with the same shape: measure what is there, fix what actually
       breaks systems, and leave evidence that it changed. Built and verified in a lab, so
-      every screenshot and every configuration file here can be published without redaction.
+      every screenshot here can be published without redaction.
     </p>
     <div class="meta">
       <span class="tag">Linux hardening</span>
@@ -161,21 +161,17 @@ footer p{color:var(--muted);max-width:60ch}
 
     <div class="shots">
       <figure class="badge-before">
-        <a href="assets/img/01-hardening-before.png"><img src="assets/img/01-hardening-before.png" alt="Lynis audit on a default Ubuntu installation"></a>
-        <figcaption><b>Before</b> — default installation audited with Lynis</figcaption>
+        <a href="assets/img/01-hardening-before.png"><img src="assets/img/01-hardening-before.png" alt="Lynis audit on a default Ubuntu installation: hardening index 59"></a>
+        <figcaption><b>Before</b> — default installation: Lynis hardening index 59 (255 tests), SSH listening on all addresses</figcaption>
       </figure>
       <figure class="badge-after">
-        <a href="assets/img/01-hardening-after.png"><img src="assets/img/01-hardening-after.png" alt="Lynis audit after the hardening baseline"></a>
-        <figcaption><b>After</b> — the same audit once the baseline is applied</figcaption>
-      </figure>
-      <figure class="badge-after">
-        <a href="assets/img/01-hardening-services.png"><img src="assets/img/01-hardening-services.png" alt="Listening services after hardening"></a>
-        <figcaption><b>After</b> — listening sockets reviewed, only what the server serves remains</figcaption>
+        <a href="assets/img/01-hardening-services.png"><img src="assets/img/01-hardening-services.png" alt="Lynis audit after the hardening baseline: hardening index 84, listening sockets"></a>
+        <figcaption><b>After</b> — the same audit once the baseline is applied: index 84 (267 tests); Postfix bound to loopback, SSH the only service on a network address</figcaption>
       </figure>
     </div>
 
     <p class="note">
-      The client does not receive “it is secure now”. The client receives a change log —
+      The outcome is not “it is secure now”. It is a change log —
       what changed, why, and how to roll each item back — plus both audit reports as evidence.
       Most compromised servers I have seen failed on two things: password authentication on SSH,
       and updates nobody installed. Neither is sophisticated.
@@ -204,7 +200,8 @@ footer p{color:var(--muted);max-width:60ch}
       <div class="block">
         <h3>The design</h3>
         <ul>
-          <li>Six segments: management, workstations, guests, IoT, protected servers, remote access</li>
+          <li>Six VLAN segments on one trunk: management, workstations, guests, IoT, mobile devices,
+              protected servers — plus an out-of-band management port and WireGuard for remote access</li>
           <li>Traffic classified once, then handed to a named policy chain per segment</li>
           <li>Every chain ends with an explicit drop — nothing leaks by accident</li>
           <li>Hosts referenced through address lists, so adding a device is a one-line change</li>
@@ -243,7 +240,7 @@ footer p{color:var(--muted);max-width:60ch}
 
     <div class="result">
       <div><div class="k">Segments</div><div class="v"><em>6</em></div></div>
-      <div><div class="k">Firewall rules</div><div class="v">60+ commented</div></div>
+      <div><div class="k">Firewall rules</div><div class="v">59</div></div>
       <div><div class="k">IoT internet access</div><div class="v"><em>None</em></div></div>
       <div><div class="k">Deliverables</div><div class="v">Diagram · export · docs</div></div>
     </div>
@@ -354,8 +351,8 @@ footer p{color:var(--muted);max-width:60ch}
       <div class="block">
         <h3>The detail that matters most</h3>
         <p>
-          The exporter account has read rights only and is bound to the address of the
-          monitoring host. Monitoring can observe the infrastructure; it cannot change it.
+          The exporter account has read rights only and may log in only from the
+          management subnet. Monitoring can observe the infrastructure; it cannot change it.
         </p>
         <p>
           That is not paranoia. A monitoring system holds credentials to everything, which
@@ -377,16 +374,20 @@ footer p{color:var(--muted);max-width:60ch}
         <figcaption><b>System</b> — CPU, memory, swap and filesystem at a glance. Storage is flagged before it becomes an incident</figcaption>
       </figure>
       <figure class="badge-after">
-        <a href="assets/img/03-grafana-network.jpeg"><img src="assets/img/03-grafana-network.jpeg" alt="Grafana network dashboard"></a>
-        <figcaption><b>Network</b> — throughput and errors per interface, so a problem has a location</figcaption>
-      </figure>
-      <figure class="badge-after">
-        <a href="assets/img/03-grafana-memory.jpeg"><img src="assets/img/03-grafana-memory.jpeg" alt="Grafana memory dashboard"></a>
+        <a href="assets/img/03-grafana-network.jpeg"><img src="assets/img/03-grafana-network.jpeg" alt="Grafana memory panels"></a>
         <figcaption><b>Memory</b> — committed memory, slab and writeback. Dull panels, until they explain why a service died at 4am</figcaption>
       </figure>
       <figure class="badge-after">
-        <a href="assets/img/03-readonly-account.png"><img src="assets/img/03-readonly-account.png" alt="Read-only monitoring account"></a>
-        <figcaption><b>Access</b> — the metrics exporter: read rights, one permitted source address</figcaption>
+        <a href="assets/img/03-grafana-memory.jpeg"><img src="assets/img/03-grafana-memory.jpeg" alt="Grafana storage panels"></a>
+        <figcaption><b>Storage</b> — IOPS, throughput, wait time and queue depth per device</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/03-readonly-account.png"><img src="assets/img/03-readonly-account.png" alt="Grafana dashboard for the MikroTik router"></a>
+        <figcaption><b>Network</b> — router dashboard: traffic per segment, firewall rule hits, interface errors, so a problem has a location</figcaption>
+      </figure>
+      <figure class="badge-after">
+        <a href="assets/img/02-after-users.png"><img src="assets/img/02-after-users.png" alt="Router accounts, including the monitor account used by the exporter"></a>
+        <figcaption><b>Access</b> — the exporter’s “monitor” account: its own group, permitted only from the management subnet</figcaption>
       </figure>
       <figure class="badge-after">
         <a href="assets/img/03-telegram-alert.png"><img src="assets/img/03-telegram-alert.png" alt="Telegram alert from Grafana"></a>
@@ -412,10 +413,11 @@ footer p{color:var(--muted);max-width:60ch}
       <a href="https://xmr-sec.lol">xmr-sec.lol</a>
       <a href="https://t.me/ximer_x">Telegram</a>
       <a href="mailto:ximer3578@gmail.com">Email</a>
+      <a href="https://github.com/Ximer8/cases">GitHub</a>
     </div>
     <p class="note" style="margin-top:34px">
       Every screenshot on this page comes from a lab environment built for this purpose.
-      No client infrastructure is shown here, and none ever will be.
+      No production or employer infrastructure is shown here, and none ever will be.
     </p>
   </div>
 </footer>
